@@ -76,6 +76,10 @@ class TruckCreate(TruckBase):
 class TruckResponse(TruckBase):
     id: int
     status: str
+    last_service: Optional[date] = None
+    next_service: Optional[date] = None
+    mileage: Optional[int] = 0
+    maintenance_status: Optional[str] = "Good"
 
     class Config:
         from_attributes = True
