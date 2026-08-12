@@ -40,17 +40,49 @@ def seed():
         trucks = []
         for i in range(1, 11):
             t_type, cap = random.choice(truck_types)
+            
+            # Map specific maintenance properties requested by user
+            if i == 1:
+                status_maint = "Good"
+                last_s = date(2026, 6, 15)
+                next_s = date(2026, 12, 15)
+                miles = 12450
+            elif i == 2:
+                status_maint = "Service Due"
+                last_s = date(2026, 2, 10)
+                next_s = date(2026, 8, 10)
+                miles = 24800
+            elif i == 3:
+                status_maint = "Maintenance Required"
+                last_s = date(2025, 11, 20)
+                next_s = date(2026, 5, 20)
+                miles = 35100
+            elif i == 4:
+                status_maint = "Good"
+                last_s = date(2026, 7, 1)
+                next_s = date(2027, 1, 1)
+                miles = 8200
+            else:
+                status_maint = "Good"
+                last_s = date(2026, 5, 1) + timedelta(days=i)
+                next_s = last_s + timedelta(days=180)
+                miles = 10000 + i * 1500
+
             truck = models.Truck(
                 truck_number=f"T{100 + i}",
                 model=f"Volvo Refuse Max v{i}",
                 capacity=cap,
                 vehicle_type=t_type,
-                status="Available" if i <= 8 else ("Delayed" if i == 9 else "Offline")
+                status="Available" if i <= 8 else ("Delayed" if i == 9 else "Offline"),
+                maintenance_status=status_maint,
+                last_service=last_s,
+                next_service=next_s,
+                mileage=miles
             )
             db.add(truck)
             trucks.append(truck)
         db.commit()
-        print(f"Seeded {len(trucks)} trucks.")
+        print(f"Seeded {len(trucks)} trucks with maintenance tracking details.")
         
         # Seed initial locations for trucks around Chennai
         center_lat = 13.0827
