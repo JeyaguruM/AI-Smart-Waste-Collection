@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { 
   MapPin, AlertTriangle, Truck, Clock, BarChart3, Calendar, ListTodo, ShieldAlert,
-  User, LogOut, CheckCircle2, ChevronRight, X, ShieldCheck, Sparkles, Leaf
+  User, LogOut, CheckCircle2, ChevronRight, X, ShieldCheck, Sparkles, Leaf, Wrench
 } from "lucide-react";
 import { 
   MapContainer, TileLayer, Marker, Popup, useMap 
@@ -210,6 +210,7 @@ function Sidebar({ role, fullName, activeTab, onTabChange, onLogout }: SidebarPr
       return [
         { id: "dashboard", label: "KPI Panel", icon: BarChart3 },
         { id: "live_map", label: "Live Telemetry Map", icon: MapPin },
+        { id: "maintenance", label: "Fleet Maintenance", icon: Wrench },
         { id: "bookings", label: "Event Cleanups", icon: Calendar },
         { id: "complaints", label: "Complaint Investigator", icon: ShieldAlert },
         { id: "analytics", label: "Fleet Rankings", icon: ListTodo },
@@ -1813,7 +1814,7 @@ function AdminPortal({ activeTab, onNavigate }: { activeTab: string; onNavigate:
                   <tbody>
                     {trucks.map((t) => (
                       <tr key={t.id} className="border-b border-slate-900/60 hover:bg-slate-800/10">
-                        <td className="py-2.5 font-bold">{t.truck_number}</td>
+                        <td className="py-2.5 font-bold text-slate-100">{t.truck_number}</td>
                         <td className="py-2.5 text-slate-400">{t.model}</td>
                         <td className="py-2.5 font-semibold">
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
@@ -1873,7 +1874,83 @@ function AdminPortal({ activeTab, onNavigate }: { activeTab: string; onNavigate:
         </div>
       )}
 
-      {/* 6.2 LIVE TELEMETRY MAP */}
+      {/* 6.2 FLEET MAINTENANCE TRACKER */}
+      {activeTab === "maintenance" && (
+        <div className="flex flex-col gap-8">
+          <div className="glass-card rounded-3xl p-6">
+            <h3 className="text-sm font-bold text-slate-250 mb-4 pb-2 border-b border-slate-800">
+              Fleet Maintenance Tracker
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[750px]">
+                <thead>
+                  <tr className="border-b border-slate-800 text-slate-400 font-bold">
+                    <th className="pb-2">Vehicle ID</th>
+                    <th className="pb-2">Model</th>
+                    <th className="pb-2">Telemetry</th>
+                    <th className="pb-2">Maintenance</th>
+                    <th className="pb-2">Last Service</th>
+                    <th className="pb-2">Next Service</th>
+                    <th className="pb-2 text-right">Mileage</th>
+                    <th className="pb-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trucks.map((t) => (
+                    <tr key={t.id} className="border-b border-slate-900/60 hover:bg-slate-800/10">
+                      <td className="py-2.5 font-bold text-slate-100">{t.truck_number}</td>
+                      <td className="py-2.5 text-slate-400">{t.model}</td>
+                      <td className="py-2.5 font-semibold">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                          t.status === "Available" ? "bg-emerald-950 text-emerald-400" : "bg-rose-950/60 text-rose-450"
+                        }`}>
+                          {t.status}
+                        </span>
+                      </td>
+                      <td className="py-2.5 font-semibold">
+                        {t.maintenance_status === "Good" ? (
+                          <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-800/40 rounded-full px-2.5 py-0.5 text-[10px] font-bold inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            Good
+                          </span>
+                        ) : t.maintenance_status === "Service Due" ? (
+                          <span className="bg-amber-950/80 text-amber-400 border border-amber-800/40 rounded-full px-2.5 py-0.5 text-[10px] font-bold inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-450 animate-pulse"></span>
+                            Service Due
+                          </span>
+                        ) : t.maintenance_status === "Maintenance Required" ? (
+                          <span className="bg-rose-950/80 text-rose-400 border border-rose-800/40 rounded-full px-2.5 py-0.5 text-[10px] font-bold inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
+                            Maint. Required
+                          </span>
+                        ) : (
+                          <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-800/40 rounded-full px-2.5 py-0.5 text-[10px] font-bold inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            Good
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 text-slate-400 font-medium">{t.last_service || "N/A"}</td>
+                      <td className="py-2.5 text-slate-400 font-medium">{t.next_service || "N/A"}</td>
+                      <td className="py-2.5 text-right font-bold text-slate-300">{t.mileage ? `${t.mileage.toLocaleString()} km` : "0 km"}</td>
+                      <td className="py-2.5 text-right">
+                        <button 
+                          onClick={() => handleMapTruck(t)}
+                          className="bg-sky-500 hover:bg-sky-400 text-slate-950 text-[10px] font-bold px-2 py-1 rounded"
+                        >
+                          Map Track
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6.3 LIVE TELEMETRY MAP */}
       {activeTab === "live_map" && (
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between bg-slate-900 p-4 border border-slate-800 rounded-2xl text-xs">
