@@ -61,6 +61,12 @@ class Truck(Base):
     vehicle_type = Column(String(50), nullable=False)  # 'Mini Truck', 'Medium Truck', 'Heavy Compactor'
     status = Column(String(20), default="Available")  # 'Available', 'Assigned', 'En Route', 'Arrived', 'Collecting', 'Completed', 'Delayed', 'Offline'
     
+    # Maintenance tracking fields
+    last_service = Column(Date, nullable=True)
+    next_service = Column(Date, nullable=True)
+    mileage = Column(Integer, default=0)
+    maintenance_status = Column(String(50), default="Good")  # 'Good', 'Service Due', 'Maintenance Required'
+    
     # Relationships
     locations = relationship("TruckLocation", back_populates="truck", cascade="all, delete-orphan")
     collection_jobs = relationship("CollectionJob", back_populates="truck")
