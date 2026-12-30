@@ -7,8 +7,17 @@ from .. import models, schemas, auth_utils
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+# Admin accounts cannot be created through public registration
+SELF_REGISTER_ROLES = {"CUSTOMER", "DRIVER"}
+
 @router.post("/register", response_model=schemas.UserResponse, status_code=status.HTTP_201_CREATED)
 def register(user_data: schemas.UserCreate, db: Session = Depends(get_db)):
+    if user_data.role not in SELF_REGISTER_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only register as a customer or driver"
+        )
+
     # Check if username exists
     existing_user = db.query(models.User).filter(models.User.username == user_data.username).first()
     if existing_user:
