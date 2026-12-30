@@ -18,7 +18,7 @@ class UserLogin(BaseModel):
 class UserCreate(BaseModel):
     username: str
     password: str
-    role: str  # 'CUSTOMER', 'DRIVER', 'ADMIN'
+    role: str  # 'CUSTOMER' or 'DRIVER'; registration rejects any other role
     full_name: Optional[str] = None
 
     # Fields for specific profile creation

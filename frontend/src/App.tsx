@@ -449,7 +449,12 @@ function LoginView({ onLogin }: { onLogin: (usr: any) => void }) {
 
         <div className="mt-6 text-center text-xs text-slate-400">
           <button 
-            onClick={() => { setIsRegister(!isRegister); setError(""); }}
+            onClick={() => {
+              // The admin login preset may have set a role that cannot be registered
+              if (!isRegister && role === "ADMIN") setRole("CUSTOMER");
+              setIsRegister(!isRegister);
+              setError("");
+            }}
             className="text-sky-400 hover:underline font-semibold"
           >
             {isRegister ? "Already have an account? Sign in" : "Create a new Customer account"}

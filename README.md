@@ -105,6 +105,8 @@ The login page has quick-select buttons for the demo accounts:
 | Driver | `driver1` to `driver10` | `driver123` |
 | Customer | `customer1` to `customer20` | `customer123` |
 
+New users can sign up as a customer or driver. Admin accounts cannot be created through sign-up; the demo one comes from `seed_data.py`.
+
 ### 3. Run the SmartWaste AI dashboard
 
 This does not need the backend or frontend. Run it from the repository root so that it finds the model file:
@@ -163,5 +165,5 @@ requirements.txt     Python packages for both applications
 - **The dashboard's base map may not load.** Recent Folium versions warn that its CartoDB map tiles need an API key.
 - **The included model needs scikit-learn 1.9**, which `requirements.txt` installs. With 1.10 it fails to load and the dashboard falls back to rule-based predictions; retrain the model if you change versions.
 - **The platform's sustainability figures are estimates.** They use fixed savings per completed job, and the efficiency percentages are constants.
-- **It is not ready for production.** Anyone can register as any role, including admin, the simulator endpoints need no login, and CORS allows all origins.
+- **It is not ready for production.** Anyone can register as a driver, the demo passwords and default `SECRET_KEY` are public, the simulator endpoints need no login, and CORS allows all origins.
 - **SQLite database files are committed to the repository**, so running the backend will show `backend/smart_waste.db` as changed in Git.
