@@ -211,8 +211,8 @@ day_idx = days.index(sim_day)
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("<h3 style='color:#a855f7;'>🚛 Fleet Configuration</h3>", unsafe_allow_html=True)
-num_trucks = st.sidebar.slider("Number of Active Trucks", 1, 4, 2)
-truck_capacity = st.sidebar.slider("Truck Capacity (Liters)", 2000, 8000, 5000, step=500)
+num_trucks = st.sidebar.slider("Number of Active Trucks", 1, 4, 4)
+truck_capacity = st.sidebar.slider("Truck Capacity (Liters)", 2000, 8000, 8000, step=500)
 priority_threshold = st.sidebar.slider("Collection Threshold Score", 0, 100, 50, 
                                       help="Bins with Priority Score above this threshold are flagged for immediate collection.")
 
@@ -291,8 +291,22 @@ with col4:
 # Second Row: Columns (Left: Map, Right: Alerts & Routes)
 map_col, right_col = st.columns([2, 1])
 
+# Explain why the solver could not route a set of bins
+def describe_no_route(bins_df):
+    load = int((bins_df['fill_level'] / 100.0 * bins_df['capacity']).sum())
+    fleet_capacity = num_trucks * truck_capacity
+    if load > fleet_capacity:
+        return f"they hold about {load:,} L, but the fleet can carry only {fleet_capacity:,} L"
+    return "the solver found no route within the truck capacity and 8-hour shift limits"
+
 # Run Optimizer Button Action
 def run_optimization():
+    # Clear earlier results so a failed run never shows outdated routes
+    st.session_state.routes_solved = False
+    st.session_state.smart_routes = None
+    st.session_state.traditional_routes = None
+    st.session_state.comparison_metrics = None
+    
     if total_urgent == 0:
         st.error("No bins meet the collection priority threshold. Adjust the threshold slider in the sidebar.")
         return
@@ -305,12 +319,25 @@ def run_optimization():
             vehicle_capacity=truck_capacity
         )
         
+        if not smart_routes:
+            st.error(f"Could not plan routes for the {total_urgent} target bins: {describe_no_route(urgent_df)}. "
+                     "Add trucks, increase truck capacity, or raise the collection threshold in the sidebar.")
+            return
+        
         # 2. Solve Traditional Routing (All Bins)
         traditional_routes = optimizer.solve(
             active_df, 
             num_vehicles=num_trucks, 
             vehicle_capacity=truck_capacity
         )
+        
+        if not traditional_routes:
+            # Smart routes are still usable; only the comparison needs a route covering every bin
+            st.session_state.smart_routes = smart_routes
+            st.session_state.routes_solved = True
+            st.warning(f"Routes are ready, but the comparison with collecting all {num_bins} bins is unavailable: "
+                       f"{describe_no_route(active_df)}.")
+            return
         
         # 3. Calculate metrics for comparison
         # Base distances
@@ -581,6 +608,8 @@ st.markdown("<p style='color:#94a3b8; font-size:13px; margin-top:-10px; font-sty
 
 if not st.session_state.routes_solved:
     st.info("Run the optimizer using the button above to calculate the carbon offset and collection efficiency gains.")
+elif not st.session_state.comparison_metrics:
+    st.info("No comparison is available because the fleet could not be routed to every bin. Add trucks or increase truck capacity, then run the optimizer again.")
 else:
     metrics = st.session_state.comparison_metrics
     

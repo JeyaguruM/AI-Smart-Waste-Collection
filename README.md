@@ -73,10 +73,7 @@ From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pip install fastapi uvicorn sqlalchemy pyjwt bcrypt python-multipart
 ```
-
-The last command is needed because `requirements.txt` does not list the backend's web packages.
 
 ### 2. Run the operations platform
 
@@ -116,7 +113,7 @@ This does not need the backend or frontend. Run it from the repository root so t
 streamlit run src/app.py
 ```
 
-Open <http://localhost:8501>. **Before generating routes, set the sidebar to 4 trucks and 8000 L capacity.** See [Known limitations](#known-limitations) for the reason.
+Open <http://localhost:8501> and select **Generate optimal collection routes**. You can change the fleet size, truck capacity and collection threshold in the sidebar.
 
 A trained model is included. To retrain it, which overwrites `models/overflow_predictor.joblib`:
 
@@ -157,14 +154,14 @@ src/
   route_optimizer.py Route planning
   train_model.py     Model training
 models/              Trained overflow model
-requirements.txt     Python packages (without the backend's web packages)
+requirements.txt     Python packages for both applications
 ```
 
 ## Known limitations
 
-- **Dashboard route planning fails if the trucks cannot hold all the waste.** The comparison needs a route covering every bin. With the default 2 trucks at 5000 L no such route exists, and the app stops with a `ZeroDivisionError`.
+- **The dashboard plans one trip per truck.** If the trucks cannot hold the waste in the urgent bins, it asks you to adjust the settings. If they can hold that but not the waste in every bin, it shows the routes without the comparison.
 - **The dashboard's base map may not load.** Recent Folium versions warn that its CartoDB map tiles need an API key.
-- **The included model was saved with scikit-learn 1.9.0.** Other versions may show a compatibility warning; retraining removes it.
+- **The included model needs scikit-learn 1.9**, which `requirements.txt` installs. With 1.10 it fails to load and the dashboard falls back to rule-based predictions; retrain the model if you change versions.
 - **The platform's sustainability figures are estimates.** They use fixed savings per completed job, and the efficiency percentages are constants.
 - **It is not ready for production.** Anyone can register as any role, including admin, the simulator endpoints need no login, and CORS allows all origins.
 - **SQLite database files are committed to the repository**, so running the backend will show `backend/smart_waste.db` as changed in Git.
