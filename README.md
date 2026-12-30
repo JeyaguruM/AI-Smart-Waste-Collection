@@ -130,7 +130,13 @@ The backend reads two optional environment variables:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | `sqlite:///./smart_waste.db` | Database connection. The default path is relative to the folder you start the backend from |
-| `SECRET_KEY` | A demo value in `backend/app/config.py` | Signs login tokens. Set your own outside local demos |
+| `SECRET_KEY` | A random key created at each start | Signs login tokens. Without it, users must log in again after every restart or auto-reload. Set it for any deployment, and always when running several workers |
+
+To generate a key:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
 
 The frontend's API address is set by `API_BASE_URL` in `frontend/src/services/api.ts`.
 
@@ -165,5 +171,5 @@ requirements.txt     Python packages for both applications
 - **The dashboard's base map may not load.** Recent Folium versions warn that its CartoDB map tiles need an API key.
 - **The included model needs scikit-learn 1.9**, which `requirements.txt` installs. With 1.10 it fails to load and the dashboard falls back to rule-based predictions; retrain the model if you change versions.
 - **The platform's sustainability figures are estimates.** They use fixed savings per completed job, and the efficiency percentages are constants.
-- **It is not ready for production.** Anyone can register as a driver, the demo passwords and default `SECRET_KEY` are public, the simulator endpoints need no login, and CORS allows all origins.
+- **It is not ready for production.** Anyone can register as a driver, the demo passwords are public, the simulator endpoints need no login, and CORS allows all origins.
 - **SQLite database files are committed to the repository**, so running the backend will show `backend/smart_waste.db` as changed in Git.
